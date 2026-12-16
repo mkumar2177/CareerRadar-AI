@@ -1,89 +1,344 @@
 # CareerRadar AI
 
-## Test on Windows (no accounts needed)
-1. Install Node.js 22 LTS (nodejs.org), Git and VS Code.
-2. Unzip, open the `careerradar` folder in VS Code, open Terminal (Ctrl+`).
-3. `npm install`
-4. Copy `.env.example` to `.env`. Add Supabase URL and publishable key for the website;
-   the scanner's secret key is optional for dry runs and must stay server-side.
-5. `npm run dev` -> open the local Vite URL shown in the terminal.
-6. `npm test` -> runs local unit tests (no credentials or live services required).
-7. `npm run scan` -> dry run when scanner credentials are not configured.
-If PowerShell blocks npm, use a Command Prompt terminal.
+<p align="center">
+  <img src="https://img.shields.io/badge/CareerRadar-AI-2563EB?style=for-the-badge" alt="CareerRadar AI" />
+  <img src="https://img.shields.io/badge/React-Vite-646CFF?style=for-the-badge&logo=react" alt="React and Vite" />
+  <img src="https://img.shields.io/badge/Supabase-Backend-3FCF8E?style=for-the-badge&logo=supabase" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Status-Active_Development-orange?style=for-the-badge" alt="Development Status" />
+</p>
 
-## Eligibility and scoring
-Eligibility is evaluated separately from the match score. A high score cannot override a mandatory
-eligibility failure. Missing graduation-batch or branch evidence remains potentially eligible or
-requires verification; it is not treated as proof of eligibility or a disqualifier. Score components
-are skills (40), role relevance (25), location (20), and eligibility confidence (15), with component
-explanations included in the scan result.
+<p align="center">
+  <strong>An automated internship and job opportunity discovery platform.</strong>
+  <br />
+  Discover relevant opportunities, evaluate eligibility, track applications, and receive notifications from one dashboard.
+</p>
 
-## Supabase
-1. Create a free project at supabase.com.
-2. SQL Editor > paste and run `supabase/schema.sql`.
-3. Then paste and run `supabase/migrations/20261216_career_profiles.sql`.
-   Apply these before signup. The migration adds the single-owner profile, application
-   tables, and RLS policies without dropping the original opportunities or scans.
-4. In Supabase Auth, enable email/password and keep public access restricted while creating
-   the owner account. The first signup creates the owner profile; the database rejects further
-   signups. Do not expose a public deployment before the owner has claimed the first signup.
-5. In Project Settings > API Keys, copy the Project URL and publishable key into
-   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in local `.env` and Vercel.
-6. Copy the Project URL to `SUPABASE_URL` and create `SUPABASE_SECRET_KEY` for the scanner.
-   The secret key bypasses RLS: configure it only as a GitHub Actions secret or trusted
-   server-side environment value. Never put it in frontend variables.
-Free projects can be paused after a period of inactivity; check the dashboard if scans fail.
+<p align="center">
+  <a href="#overview">Overview</a> •
+  <a href="#features">Features</a> •
+  <a href="#technology-stack">Tech Stack</a> •
+  <a href="#getting-started">Installation</a> •
+  <a href="#deployment">Deployment</a> •
+  <a href="#project-status">Project Status</a>
+</p>
 
-## Telegram
-1. Message @BotFather, send `/newbot`, and copy the token.
-2. Send your bot any message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`.
-3. Configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the local `.env` or GitHub Actions secrets.
-4. Enable Telegram in Notification Settings. Each scan sends at most 10 eligible alerts; failed deliveries
-   remain unmarked and can be retried on a later scan.
+---
 
-## Run it in the cloud (laptop off)
-1. Create a private GitHub repo, then:
-   git init
-   git add .
-   git commit -m "stage 1"
-   git branch -M main
-   git remote add origin https://github.com/<you>/careerradar.git
-   git push -u origin main
-2. Repo > Settings > Secrets and variables > Actions: add `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
-   `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID`.
-3. Actions > CareerRadar scan > Run workflow. Monitoring counts as active only after a
-   scheduled (not manual) run succeeds.
-GitHub schedules can start late. Private repos have a monthly free-minutes limit; check your usage.
+## Overview
 
-## Vercel frontend
-Import the private repository into Vercel, set the project root to `careerradar` if needed,
-and configure only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as frontend build
-variables. The repository includes a SPA rewrite and Vite production build configuration.
-Never add `SUPABASE_SECRET_KEY` to Vercel frontend variables. Build locally with `npm run build`.
+CareerRadar AI is a job and internship monitoring platform designed to simplify opportunity discovery and application tracking.
 
-## Troubleshooting
-- HTTP 404 for a source: wrong board name in src/config.js.
-- "Supabase: ... table" error: run `schema.sql` and the additive migration in order.
-- No Telegram message: check chat.id; jobs already alerted are not resent.
-- `.env` must never be committed (already in .gitignore).
+It collects job listings from supported career platforms, evaluates opportunities against user-defined preferences, and generates explainable eligibility and match scores.
 
-## Status
-Implemented: Greenhouse/Lever adapters, basic deduplication, rule-based eligibility and scoring,
-Supabase scan storage, Telegram alerts, scheduled GitHub Actions scans, an authenticated React/Vite
-dashboard, profile/preferences, saved opportunities, and an application tracker. Unit tests cover
-eligibility and adapter normalization. CRED's Lever endpoint returned jobs in a credential-free scan;
-the previous PhonePe and Postman IDs returned 404 and are no longer active sources.
+The platform combines automated scanning, a personalized dashboard, application management, and Telegram notifications to help users keep track of relevant opportunities.
 
-Implemented but not live-verified: Supabase Auth client flows, owner-profile initialization, and
-per-user RLS migration. Source registry writes are included in scanning but require the migration and
-secret key. The PWA manifest, service worker, and offline shell are implemented but not install-tested;
-only app assets are cached, not opportunity/API data. Not implemented: deadline reminders and reports,
-more verified sources, email/web push, AI provider integration, and account-based acceptance tests.
-The AI Assistant page explicitly reports that its provider is not configured.
+## Features
 
-## Acceptance tests
-Local validation: `npm test`, `npm run build`, `npm audit`, and a credential-free scan. The web app
-has not been connected to a live Supabase project, so signup/login, profile persistence, RLS isolation,
-saved-job writes, application tracking, and Telegram delivery remain unverified. Deadline reminders,
-email/push delivery, and AI analysis are not implemented. PWA installation and responsive mobile
-behavior have not been browser-tested.
+| Feature | Description |
+|---|---|
+| Opportunity Discovery | Collects listings through Greenhouse and Lever adapters. |
+| Automated Scanning | Runs scheduled scans using GitHub Actions. |
+| Eligibility Evaluation | Applies rule-based eligibility checks independently of match scores. |
+| Match Scoring | Evaluates skills, role relevance, location, and eligibility confidence. |
+| Explainable Results | Displays individual scoring components and explanations. |
+| Personalized Profile | Stores user profile and opportunity preferences. |
+| Saved Opportunities | Keeps track of shortlisted opportunities. |
+| Application Tracker | Organizes application progress. |
+| Telegram Alerts | Sends notifications for eligible opportunities. |
+| Dashboard | Provides an authenticated React-based interface. |
+| PWA Support | Includes a web app manifest and offline application shell. |
+
+## Eligibility & Match Scoring
+
+CareerRadar evaluates eligibility separately from the overall match score.
+
+A high match score cannot override a mandatory eligibility failure. Missing graduation-batch or branch information is treated as requiring verification rather than automatic disqualification.
+
+### Scoring Model
+
+| Component | Weight |
+|---|---:|
+| Skills Match | 40 |
+| Role Relevance | 25 |
+| Location Match | 20 |
+| Eligibility Confidence | 15 |
+| **Total** | **100** |
+
+Each scan result includes component-level explanations to make opportunity evaluation more transparent.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React, Vite |
+| Language | JavaScript |
+| Backend & Database | Supabase, PostgreSQL |
+| Authentication | Supabase Auth |
+| Database Security | Row Level Security (RLS) |
+| Job Sources | Greenhouse, Lever |
+| Automation | GitHub Actions |
+| Notifications | Telegram Bot API |
+| Testing | Unit Tests |
+| Deployment | Vercel |
+
+## Architecture Overview
+
+```mermaid
+flowchart TD
+    A[CareerRadar Scanner] --> B[Job Source Adapters]
+    B --> C[Greenhouse / Lever]
+    C --> D[Opportunity Normalization]
+    D --> E[Deduplication]
+    E --> F[Eligibility Evaluation]
+    F --> G[Match Scoring]
+    G --> H[Supabase Database]
+    G --> I[Telegram Notifications]
+    H --> J[React Dashboard]
+    J --> K[Saved Opportunities]
+    J --> L[Application Tracker]
+    J --> M[User Profile & Preferences]
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 22 LTS
+- Git
+- VS Code
+- A Supabase project for backend functionality
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/careerradar.git
+cd careerradar
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Copy `.env.example` to `.env` and configure:
+
+```env
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
+
+The scanner's Supabase secret key is optional for local dry runs and must only be configured in trusted server-side environments.
+
+### 4. Start the Development Server
+
+```bash
+npm run dev
+```
+
+Open the local URL displayed in your terminal.
+
+### 5. Run Tests
+
+```bash
+npm test
+```
+
+Unit tests can run without Supabase credentials or live external services.
+
+### 6. Run the Scanner
+
+```bash
+npm run scan
+```
+
+Without scanner credentials, the scanner supports a credential-free dry run.
+
+## Supabase Configuration
+
+CareerRadar uses Supabase for authentication, persistent storage, and database access.
+
+1. Create a project at [Supabase](https://supabase.com/).
+2. Open the SQL Editor.
+3. Execute `supabase/schema.sql`.
+4. Execute `supabase/migrations/20261216_career_profiles.sql`.
+5. Enable email/password authentication.
+6. Configure the project URL and publishable key in your environment.
+
+**Important:** Apply the schema and migration before signup. The current configuration is designed for a single owner account. Keep public access restricted until the owner account has been created.
+
+The scanner also requires server-side configuration:
+
+```env
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_SECRET_KEY=your_supabase_secret_key
+```
+
+Never expose `SUPABASE_SECRET_KEY` in frontend environment variables or commit it to GitHub.
+
+## Telegram Notifications
+
+CareerRadar supports Telegram alerts for eligible opportunities.
+
+### Setup
+
+1. Open Telegram and message [@BotFather](https://t.me/BotFather).
+2. Create a bot using `/newbot`.
+3. Copy the generated bot token.
+4. Send a message to your bot.
+5. Retrieve your Telegram `chat.id` using the Telegram Bot API.
+6. Configure the following variables:
+
+```env
+TELEGRAM_BOT_TOKEN=your_bot_token
+TELEGRAM_CHAT_ID=your_chat_id
+```
+
+Enable Telegram notifications in the dashboard's Notification Settings.
+
+Each scan sends up to 10 eligible alerts. Failed deliveries remain available for retry during a later scan.
+
+## Deployment
+
+### Frontend — Vercel
+
+1. Import your private GitHub repository into [Vercel](https://vercel.com/).
+2. Set the project root to `careerradar` if required.
+3. Configure:
+
+```env
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
+
+4. Deploy using the production build configuration.
+
+Build locally before deployment:
+
+```bash
+npm run build
+```
+
+The production output directory is `dist`.
+
+**Security:** Do not add the Supabase secret key to Vercel frontend build variables.
+
+### Automated Scanner — GitHub Actions
+
+GitHub Actions can run scheduled scans without keeping your laptop switched on.
+
+Configure these repository secrets:
+
+| Secret | Purpose |
+|---|---|
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_SECRET_KEY` | Scanner database access |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot authentication |
+| `TELEGRAM_CHAT_ID` | Notification recipient |
+
+Then navigate to:
+
+`GitHub Repository → Actions → CareerRadar scan`
+
+Use **Run workflow** to trigger a manual scan.
+
+Scheduled monitoring is considered active only after a scheduled run succeeds. GitHub scheduled workflows may start later than their configured time.
+
+## Project Structure
+
+```text
+careerradar/
+│
+├── src/                       # React frontend
+├── public/                    # Static assets and PWA files
+├── supabase/
+│   ├── schema.sql             # Database schema
+│   └── migrations/            # Database migrations
+│
+├── src/config.js              # Source configuration
+├── .env.example               # Environment template
+├── package.json               # Dependencies and scripts
+├── vite.config.js             # Vite configuration
+└── README.md
+```
+
+## Testing & Validation
+
+Run the following commands before deployment:
+
+```bash
+npm test
+npm run build
+npm audit
+npm run scan
+```
+
+Unit tests cover eligibility evaluation and adapter normalization.
+
+## Project Status & Limitations
+
+### Implemented
+
+- Greenhouse and Lever source adapters.
+- Opportunity normalization and basic deduplication.
+- Rule-based eligibility evaluation and match scoring.
+- Supabase scan storage integration.
+- Telegram notification integration.
+- Scheduled GitHub Actions scanner.
+- Authenticated React/Vite dashboard implementation.
+- User profile and preferences.
+- Saved opportunities and application tracker.
+- PWA manifest, service worker, and offline application shell.
+
+### Pending Verification
+
+The application has not yet been connected to a live Supabase project for end-to-end validation. The following require live testing:
+
+- Signup and login flows.
+- Profile persistence and RLS isolation.
+- Saved opportunity and application tracker writes.
+- Telegram notification delivery.
+- PWA installation and mobile responsiveness.
+
+### Not Implemented
+
+- Deadline reminders and reports.
+- Email and web push notifications.
+- AI provider integration and AI-powered analysis.
+- Account-based end-to-end acceptance tests.
+
+The AI Assistant page currently reports that its provider is not configured. The existing eligibility and scoring system is rule-based, not an AI-generated assessment.
+
+## Security Notes
+
+- Keep `.env` out of version control.
+- Never expose Supabase secret keys in frontend code.
+- Use GitHub Actions secrets for automated scanner credentials.
+- Restrict public access until the owner account has been initialized.
+- Review Supabase RLS policies before enabling a public deployment.
+
+## Future Roadmap
+
+- [ ] Add more verified job and internship sources.
+- [ ] Implement deadline reminders and reporting.
+- [ ] Add email and web push notifications.
+- [ ] Integrate an AI provider for opportunity analysis.
+- [ ] Complete live Supabase authentication and RLS testing.
+- [ ] Validate PWA installation and mobile responsiveness.
+- [ ] Expand automated testing and monitoring.
+
+## License
+
+This project is currently under development. Add a license file before distributing it under an open-source license.
+
+---
+
+<p align="center">
+  <strong>CareerRadar AI</strong>
+  <br />
+  Discover opportunities. Evaluate eligibility. Track your career progress.
+  <br /><br />
+  Built by <a href="https://github.com/mkumar2177">MK Umar</a>
+</p>
