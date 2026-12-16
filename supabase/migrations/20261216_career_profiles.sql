@@ -182,9 +182,11 @@ begin
     (new.id, 'target_roles',
       '["Software Engineer","SDE Intern","Full Stack Developer","Backend Developer","Frontend Developer","Data Scientist","Data Analyst","Machine Learning Engineer","AI Engineer","Generative AI Engineer","Research Intern","Software Development Intern"]'::jsonb),
     (new.id, 'preferred_locations',
-      '["Noida","Gurgaon","Delhi NCR","Bengaluru","Hyderabad","Remote India"]'::jsonb),
+      '["Noida","Gurgaon","Delhi NCR","Bengaluru","Hyderabad","Pune","Mumbai","Chennai","Remote India"]'::jsonb),
     (new.id, 'monitoring_period',
-      '{"start":"2026-12-01","end":"2028-07-31"}'::jsonb);
+      '{"start":"2026-12-01","end":"2028-07-31"}'::jsonb),
+    (new.id, 'semester_timeline',
+      '[{"semester":5,"period":"December 2026-January 2027","estimated":true},{"semester":6,"period":"January-May 2027","estimated":true},{"semester":7,"period":"August-December 2027","estimated":true},{"semester":8,"period":"January-May 2028","estimated":true}]'::jsonb);
 
   return new;
 end;

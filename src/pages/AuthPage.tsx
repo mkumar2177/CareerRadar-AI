@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Radar } from 'lucide-react';
-import { getSupabase } from '../lib/supabase';
+import { getSupabase, supabaseConfigured } from '../lib/supabase';
 
 export default function AuthPage({ reset = false }: { reset?: boolean }) {
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(reset ? 'login' : 'login');
@@ -17,8 +17,8 @@ export default function AuthPage({ reset = false }: { reset?: boolean }) {
     setBusy(true);
     setMessage('');
     setError('');
-    const supabase = getSupabase();
     try {
+      const supabase = getSupabase();
       if (reset) {
         const { error: updateError } = await supabase.auth.updateUser({ password });
         if (updateError) throw updateError;
@@ -47,6 +47,34 @@ export default function AuthPage({ reset = false }: { reset?: boolean }) {
   }
 
   const heading = reset ? 'Choose a new password' : mode === 'signup' ? 'Create your owner account' : mode === 'forgot' ? 'Reset your password' : 'Welcome back';
+  if (!supabaseConfigured) {
+    return (
+      <main className="config-screen">
+        <section className="auth-card">
+          <div className="brand-mark">CR</div>
+          <h1>Connect Supabase</h1>
+          <p>
+            This local app does not have Supabase connection settings yet. In your Supabase
+            project, open <strong>Project Settings → API Keys</strong> and copy the Project URL
+            and publishable key.
+          </p>
+          <p>
+            Add these to <code>.env</code> in the <code>careerradar</code> folder, then restart
+            <code> npm run dev</code>:
+          </p>
+          <pre className="config-keys"><code>VITE_SUPABASE_URL=https://your-project.supabase.co{'\n'}VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key</code></pre>
+          <p className="config-warning">
+            Use only the publishable key here. Never put a secret or service-role key in the
+            frontend.
+          </p>
+          <a className="config-link" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">
+            Open Supabase Dashboard
+          </a>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="auth-screen">
       <section className="auth-card">

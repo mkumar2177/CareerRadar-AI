@@ -5,6 +5,13 @@ import { AuthProvider } from './AuthContext';
 import App from './App';
 import './styles.css';
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .catch(error => console.error('CareerRadar service worker registration failed:', error));
+  });
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>

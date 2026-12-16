@@ -23,6 +23,13 @@ const hasExplicitBranchConflict = text => {
   });
 };
 
+const hasBranchEvidence = (candidate, text) => matches(candidate.branch, text)
+  && (
+    /\b(?:IT|information technology)\s+(?:branch|students|candidates|graduates|applicants|major|degree)\b/i.test(text)
+    || /\b(?:students|candidates|graduates|applicants)\s+(?:of|from|in)\s+(?:the\s+)?(?:IT|information technology)\b/i.test(text)
+    || /\bB\.?Tech\b.{0,40}\b(?:IT|information technology)\b/i.test(text)
+  );
+
 const matchedSkills = (text, skills) => skills.filter(skill => {
   const variants = skill === 'data analytics'
     ? ['data analysis', 'data analytics', 'data analyst']
@@ -47,7 +54,10 @@ export function evaluate(job, candidate = profile) {
     ?? text.match(/(\d+)\s*(?:\+|-|–|to)?\s*\d*\s*\+?\s*(?:years?|yrs?)[^.]{0,40}experience/i);
   if (exp && Number(exp[1]) >= 1) fail.push(`Asks for experience: "${exp[0]}"`);
 
-  const batchText = text.match(/(batch|graduating|graduation|passing out|class of)[^.]{0,60}/gi)?.join(' ') ?? '';
+  const batchText = [
+    ...(text.match(/(?:batch|graduating|graduation|passing out|class of)[^.]{0,60}/gi) ?? []),
+    ...(text.match(/\b20(?:2[4-9]|3[01])\b[^.;]{0,60}\b(?:batch|graduating|graduation|passing out|class of)\b/gi) ?? []),
+  ].join(' ');
   const years = batchText.match(/\b20(2[4-9]|3[01])\b/g) ?? [];
   if (years.length && !years.includes(String(candidate.gradYear)))
     fail.push(`Batch mentioned: ${[...new Set(years)].join(', ')}`);
@@ -71,7 +81,7 @@ export function evaluate(job, candidate = profile) {
   }
 
   const batchConfirmed = years.includes(String(candidate.gradYear));
-  const branchConfirmed = matches(candidate.branch, text);
+  const branchConfirmed = hasBranchEvidence(candidate, text);
   if (!years.length) unsure.push('Graduation batch is not established by the posting');
   else if (batchConfirmed && !branchConfirmed)
     unsure.push('Graduation batch matches, but the posting does not establish branch eligibility');
@@ -99,7 +109,7 @@ export function evaluate(job, candidate = profile) {
     skills: `${found.length} of ${skillTarget} matching skills counted (${parts.skills}/40)`,
     role: matches(candidate.roles ?? roles, title) ? 'Title matches a target role (25/25)' : 'Title does not match a target role (0/25)',
     location: parts.location === 20 ? 'Location matches configured preferences (20/20)' : 'Location is not a configured match (0/20)',
-    eligibility: `${status} ( ${parts.eligibility}/15); this score does not override eligibility`,
+    eligibility: `${status} (${parts.eligibility}/15); this score does not override eligibility`,
   };
   return { status, reasons, matched: found, parts, explanations, score: Object.values(parts).reduce((a, b) => a + b) };
 }

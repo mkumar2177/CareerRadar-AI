@@ -10,7 +10,14 @@ const db = SUPABASE_URL && SUPABASE_SECRET_KEY
 const check = ({ data, error }) => { if (error) throw new Error(`Supabase: ${error.message}`); return data; };
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const asRegex = values => values.length
-  ? new RegExp(values.map(escapeRegex).join('|'), 'i')
+  ? new RegExp(values.flatMap(value => {
+    const key = value.toLowerCase();
+    if (key === 'remote india') return ['remote'];
+    if (key === 'bengaluru') return ['bengaluru', 'bangalore'];
+    if (key === 'gurgaon') return ['gurgaon', 'gurugram'];
+    if (key === 'delhi ncr') return ['delhi', 'noida', 'gurgaon', 'gurugram'];
+    return [value];
+  }).map(escapeRegex).join('|'), 'i')
   : /(?!)/;
 
 let scanProfile = { ...profile, roles };
@@ -136,19 +143,23 @@ if (!db) {
       .upsert(jobs.map(({ _id, ...job }) => ({ id: _id, ...job, last_seen: now }))));
   }
   console.log(`${newIds.size} new opportunit${newIds.size === 1 ? 'y' : 'ies'} detected`);
-  const registryRows = health.map(source => ({
+  const registryBase = source => ({
     id: source.id,
     source_name: source.source,
     adapter_type: source.adapter_type,
     enabled: source.enabled,
     status: source.ok ? 'working' : 'failed',
-    ...(source.ok ? { last_successful_scan: now } : {}),
     last_error: source.error ?? null,
-    jobs_found: source.total ?? 0,
     updated_at: now,
+  });
+  const successfulSources = health.filter(source => source.ok).map(source => ({
+    ...registryBase(source), last_successful_scan: now, jobs_found: source.total,
   }));
-  if (registryRows.length)
-    check(await db.from('source_registry').upsert(registryRows, { onConflict: 'id' }));
+  const failedSources = health.filter(source => !source.ok).map(registryBase);
+  if (successfulSources.length)
+    check(await db.from('source_registry').upsert(successfulSources, { onConflict: 'id' }));
+  if (failedSources.length)
+    check(await db.from('source_registry').upsert(failedSources, { onConflict: 'id' }));
   check(await db.from('scans').insert({ at: now, health }));
 
   if (allSourcesFailed) {

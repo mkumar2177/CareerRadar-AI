@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { profile } from '../src/config.js';
 import { evaluate, isRelevant } from '../src/engine.js';
 
 test('requires a confirmed graduation batch and branch before marking eligible', () => {
@@ -52,6 +53,16 @@ test('requires verification when batch is known but branch eligibility is not st
 
   assert.equal(result.status, 'Needs Verification');
   assert.match(result.reasons.join(' '), /does not establish branch eligibility/);
+});
+
+test('does not treat an unrelated IT acronym as branch evidence', () => {
+  const result = evaluate({
+    title: 'Software Engineering Intern',
+    location: 'Noida',
+    text: '2028 batch. IT systems are part of the role.',
+  }, { ...profile, branch: /\b(?:information technology|IT)\b/i });
+
+  assert.equal(result.status, 'Needs Verification');
 });
 
 test('mandatory eligibility failures cannot be overridden by a high match score', () => {

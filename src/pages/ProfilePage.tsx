@@ -19,6 +19,7 @@ export default function ProfilePage() {
   const [skills, setSkills] = useState('');
   const [roles, setRoles] = useState('');
   const [locations, setLocations] = useState('');
+  const [companies, setCompanies] = useState('');
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -35,7 +36,7 @@ export default function ProfilePage() {
       const [profileResult, skillsResult, preferencesResult] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', auth.user.id).single(),
         supabase.from('user_skills').select('skill').eq('user_id', auth.user.id),
-        supabase.from('user_preferences').select('preference_key, preference_value').eq('user_id', auth.user.id).in('preference_key', ['target_roles', 'preferred_locations']),
+        supabase.from('user_preferences').select('preference_key, preference_value').eq('user_id', auth.user.id).in('preference_key', ['target_roles', 'preferred_locations', 'preferred_companies']),
       ]);
       const firstError = [profileResult, skillsResult, preferencesResult].find(result => result.error);
       if (firstError?.error) throw firstError.error;
@@ -46,6 +47,7 @@ export default function ProfilePage() {
       const preferences = new Map((preferencesResult.data ?? []).map(row => [row.preference_key, row.preference_value]));
       setRoles(Array.isArray(preferences.get('target_roles')) ? preferences.get('target_roles').join(', ') : '');
       setLocations(Array.isArray(preferences.get('preferred_locations')) ? preferences.get('preferred_locations').join(', ') : '');
+      setCompanies(Array.isArray(preferences.get('preferred_companies')) ? preferences.get('preferred_companies').join(', ') : '');
       setLoading(false);
     }
     load().catch(reason => {
@@ -88,6 +90,7 @@ export default function ProfilePage() {
     const preferences = [
       { user_id: userId, preference_key: 'target_roles', preference_value: roles.split(',').map(value => value.trim()).filter(Boolean) },
       { user_id: userId, preference_key: 'preferred_locations', preference_value: locations.split(',').map(value => value.trim()).filter(Boolean) },
+      { user_id: userId, preference_key: 'preferred_companies', preference_value: companies.split(',').map(value => value.trim()).filter(Boolean) },
     ];
     const preferencesResult = await supabase.from('user_preferences').upsert(preferences, { onConflict: 'user_id,preference_key' });
     if (preferencesResult.error) setError(preferencesResult.error.message);
@@ -116,12 +119,14 @@ export default function ProfilePage() {
           <label>Expected graduation<input value={profile.expected_graduation ?? ''} onChange={event => change('expected_graduation', event.target.value)} placeholder="Month/year or estimate" /></label>
           <label>CGPA (out of 10)<input type="number" min="0" max="10" step="0.01" value={profile.cgpa ?? ''} onChange={event => change('cgpa', event.target.value ? Number(event.target.value) : null)} /></label>
           <label>Active backlogs<input type="number" min="0" value={profile.backlog_count ?? ''} onChange={event => change('backlog_count', event.target.value ? Number(event.target.value) : null)} /></label>
-          <label>Preferred minimum stipend (₹/month)<input type="number" min="0" value={profile.preferred_stipend ?? ''} onChange={event => change('preferred_stipend', event.target.value ? Number(event.target.value) : null)} /></label>
+          <label>Preferred minimum stipend (INR/month)<input type="number" min="0" value={profile.preferred_stipend ?? ''} onChange={event => change('preferred_stipend', event.target.value ? Number(event.target.value) : null)} /></label>
+          <label>Preferred work modes<input value={profile.work_modes.join(', ')} onChange={event => change('work_modes', event.target.value.split(',').map(value => value.trim()).filter(Boolean))} placeholder="Remote, hybrid, on-site" /></label>
         </div></section>
         <section className="panel"><div className="panel-heading"><h2>Career preferences</h2><p>Use comma-separated values. Changes are saved to your private Supabase profile.</p></div><div className="form-grid">
           <label className="span-two">Technical skills<textarea rows={3} value={skills} onChange={event => setSkills(event.target.value)} /></label>
           <label className="span-two">Target roles<textarea rows={3} value={roles} onChange={event => setRoles(event.target.value)} /></label>
           <label className="span-two">Preferred locations<textarea rows={2} value={locations} onChange={event => setLocations(event.target.value)} /></label>
+          <label className="span-two">Preferred companies<textarea rows={2} value={companies} onChange={event => setCompanies(event.target.value)} /></label>
         </div></section>
         <button className="button button-primary" disabled={saving}><Save size={17} />{saving ? 'Saving…' : 'Save profile'}</button>
       </form>}

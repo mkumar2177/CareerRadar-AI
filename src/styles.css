@@ -127,9 +127,12 @@ select:focus, input:focus, textarea:focus { border-color: #6e91e5; box-shadow: 0
 .notice { padding: 11px 13px; border-radius: 8px; font-size: 12px; line-height: 1.5; }
 .notice-error { color: #9c3d3c; background: #fff0ef; border: 1px solid #f5d2d0; }
 .notice-success { color: #22754f; background: #eaf8f0; border: 1px solid #ccebd9; }
-.inline-form { padding: 16px; display: flex; align-items: end; gap: 10px; border: 1px solid #e5eaf2; border-radius: 12px; background: white; }
+.inline-form { padding: 16px; display: flex; align-items: end; flex-wrap: wrap; gap: 10px; border: 1px solid #e5eaf2; border-radius: 12px; background: white; }
 .inline-form label, .form-grid label, .form-stack label { display: grid; gap: 6px; color: #5d6980; font-size: 11px; font-weight: 650; }
-.inline-form label { flex: 1; }
+.inline-form label { flex: 1 1 145px; }
+.tracker-notes { max-width: 240px; margin-top: 7px; white-space: normal; }
+.tracker-notes summary { cursor: pointer; color: #4778d5; font-size: 10px; }
+.tracker-notes textarea, .tracker-notes input { display: block; width: 215px; margin-top: 6px; white-space: normal; }
 .table-card { overflow: hidden; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
@@ -183,7 +186,10 @@ td select, td input { min-width: 130px; min-height: 34px; padding: 6px 8px; font
 .auth-links a { color: #3768d6; }
 .auth-footnote { margin: 24px 0 0; color: #9aa3b3; font-size: 10px; text-align: center; }
 .loading-screen, .error-screen { min-height: 100vh; display: grid; place-items: center; color: #66748f; font-size: 14px; }
-.config-screen code { display: block; padding: 12px; color: #425675; background: #f4f6fa; font-size: 11px; line-height: 1.7; }
+.config-screen .auth-card { width: min(100%, 520px); }
+.config-screen .config-keys { overflow-x: auto; margin: 0 0 14px; padding: 12px; color: #425675; background: #f4f6fa; font-size: 11px; line-height: 1.7; }
+.config-screen .config-warning { color: #77839a; font-size: 12px; line-height: 1.5; }
+.config-screen .config-link { color: #3768d6; font-size: 13px; font-weight: 650; }
 
 @media (max-width: 980px) {
   .sidebar { width: 224px; flex-basis: 224px; }

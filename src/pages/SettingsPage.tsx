@@ -47,7 +47,7 @@ export default function SettingsPage() {
     setSaving(false);
   }
 
-  function toggle(field: 'telegram_enabled' | 'email_enabled' | 'push_enabled') {
+  function toggle(field: 'telegram_enabled') {
     setPreferences(current => ({ ...current, [field]: !current[field] }));
   }
 
