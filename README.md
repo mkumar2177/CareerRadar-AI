@@ -659,7 +659,7 @@ Security practices followed by the project:
 - Telegram delivery has not been verified end-to-end.
 - The AI Assistant page currently reports that its provider is not configured.
 - Eligibility and match scoring are currently rule-based, not AI-generated.
-- The PWA installation and mobile responsive behavior have not been browser-tested.
+- The PWA installation and mobile responsive behavior have not been browser-tested....
 - Offline support covers the application shell, not live opportunity or API data.
 
 ---
