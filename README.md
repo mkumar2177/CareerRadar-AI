@@ -688,7 +688,7 @@ This project is currently under development. Add a license file before distribut
   <br />
   Discover Opportunities. Evaluate Eligibility. Track Your Career.
   <br /><br />
-  Developed by <a href="https://github.com/mkumar2177">MK Umar</a>
+  Developed by <a href="https://github.com/mkumar2177">MK Umar .... umar</a>
   <br />
   <a href="https://github.com/mkumar2177">GitHub</a> •
   <a href="https://mkumar2177-portfolio.vercel.app/">Portfolio</a>
