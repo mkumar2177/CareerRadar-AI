@@ -75,7 +75,7 @@ The platform combines a scheduled scanning engine, Supabase-backed data storage,
 
 ### The Solution
 
-CareerRadar brings these workflows together through automated discovery, rule-based evaluation, centralized tracking, and notifications.
+CareerRadar brings these workflows together through automated discovery, rule-based evaluation, centralized tracking, and notifications....
 
 <p align="center">
   <img src="https://capsule-render.vercel.app/api?type=rect&height=3&color=gradient" width="100%" alt="Section divider" />
